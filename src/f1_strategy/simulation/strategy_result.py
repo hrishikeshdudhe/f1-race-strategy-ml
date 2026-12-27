@@ -82,6 +82,15 @@ class StrategyResult:
         )
 
     @property
+    def tire_strategy_with_laps(self) -> str:
+        laps = " + ".join(
+            str(laps)
+            for laps in self.stint_laps
+        )
+
+        return f"{self.tire_strategy} ({laps} laps)"
+
+    @property
     def time_gap_percentage(self) -> float:
         if self.time_delta_seconds <= 0.0:
             return 0.0

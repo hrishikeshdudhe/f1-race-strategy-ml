@@ -113,9 +113,15 @@ def main() -> None:
 
     if fastest_strategy.fuel is not None:
 
+        # The optimizer simulates a copy, so this fuel is still full
+        fuel = fastest_strategy.fuel.copy()
+
+        for _ in range(number_of_laps):
+            fuel.consume_one_lap()
+
         print(
             f"Remaining fuel: "
-            f"{fastest_strategy.fuel.remaining_fuel_kg():.2f} kg"
+            f"{fuel.remaining_fuel_kg():.2f} kg"
         )
 
 

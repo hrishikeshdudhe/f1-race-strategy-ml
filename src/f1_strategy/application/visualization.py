@@ -23,7 +23,7 @@ def plot_strategy_predictions(
         raise ValueError("At least one ranked strategy is required")
 
     labels = [
-        result.strategy.tire_strategy
+        result.strategy.tire_strategy_with_laps
         for result in ranked_strategies
     ]
 
