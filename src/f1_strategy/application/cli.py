@@ -9,8 +9,8 @@ from f1_strategy.application.visualization import (
 )
 
 
-def parse_arguments() -> argparse.Namespace:
-    """Parse command-line configuration arguments."""
+def parse_configuration() -> RaceStrategyApplicationConfig:
+    """Build the configuration from command-line arguments."""
 
     parser = argparse.ArgumentParser(
         description="Run the F1 race strategy ML application."
@@ -51,21 +51,24 @@ def parse_arguments() -> argparse.Namespace:
         help="Random seed used for dataset splitting and ML.",
     )
 
-    return parser.parse_args()
+    arguments = parser.parse_args()
+
+    try:
+        return RaceStrategyApplicationConfig(
+            number_of_laps=arguments.laps,
+            base_lap_time=arguments.base_lap_time,
+            pit_stop_time_seconds=arguments.pit_stop_time,
+            test_size=arguments.test_size,
+            random_state=arguments.random_state,
+        )
+    except ValueError as error:
+        parser.error(str(error))
 
 
 def main() -> None:
     """Run the F1 race strategy application."""
 
-    arguments = parse_arguments()
-
-    config = RaceStrategyApplicationConfig(
-        number_of_laps=arguments.laps,
-        base_lap_time=arguments.base_lap_time,
-        pit_stop_time_seconds=arguments.pit_stop_time,
-        test_size=arguments.test_size,
-        random_state=arguments.random_state,
-    )
+    config = parse_configuration()
 
     application = RaceStrategyApplication(
         config=config
@@ -144,7 +147,7 @@ def main() -> None:
     print("--------------------")
     print(
         f"Strategy: "
-        f"{selected_strategy.tire_strategy}"
+        f"{selected_strategy.tire_strategy_with_laps}"
     )
     print(
         f"Predicted race time: "
@@ -160,7 +163,7 @@ def main() -> None:
     print("------------------------")
     print(
         f"Strategy: "
-        f"{fastest_strategy.tire_strategy}"
+        f"{fastest_strategy.tire_strategy_with_laps}"
     )
     print(
         f"Race time: "

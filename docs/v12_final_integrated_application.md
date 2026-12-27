@@ -594,13 +594,13 @@ Candidate strategies: 89
 
 ML-selected strategy
 --------------------
-Strategy: SOFT -> SOFT
+Strategy: SOFT -> SOFT (25 + 25 laps)
 Predicted race time: 4680.843 s
 Actual race time: 4679.704 s
 
 Actual fastest candidate
 ------------------------
-Strategy: SOFT -> SOFT
+Strategy: SOFT -> SOFT (25 + 25 laps)
 Race time: 4679.704 s
 
 Selection performance
@@ -713,7 +713,7 @@ V12-specific tests cover:
 The final project test suite contains:
 
 ```text
-361 passing tests
+363 passing tests
 ```
 
 The tests were executed using:

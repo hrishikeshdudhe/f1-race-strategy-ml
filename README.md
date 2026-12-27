@@ -160,9 +160,18 @@ The detailed experimental results are documented separately in:
 - `docs/V10_machine_learning_model_comparison_and_tuning.md`
 - `docs/V11_ml_assisted_strategy_selection.md`
 
-The V10 experiments showed that tree-based regression models were able to learn the relationships present in the simulated strategy data.
+On 441 simulated two-stint strategies for a 50-lap race, the tree-based models predicted race time more accurately than linear regression. The held-out test set has 89 strategies:
 
-V11 extended this from prediction to ML-assisted selection of previously unseen candidate strategies and added race-condition-aware features.
+| Model | Mean absolute error | R² |
+|---|---:|---:|
+| Mean baseline | 10.107 s | -0.0045 |
+| Linear Regression | 3.215 s | 0.8548 |
+| Random Forest | 2.054 s | 0.9223 |
+| Gradient Boosting | 1.571 s | 0.9511 |
+
+After tuning, Gradient Boosting reached a mean absolute error of 1.735 s and an R² of 0.9353 in 5-fold cross-validation, compared with 1.813 s and 0.9224 before tuning. Exact values can vary slightly between scikit-learn versions.
+
+V11 extended this from prediction to ML-assisted selection of previously unseen candidate strategies and added race-condition-aware features. Over five random splits, the model picked the fastest candidate four times, and its pick was 0.080 s slower the other time.
 
 These results describe the behaviour of the project's simulation environment and should not be interpreted as real-world Formula 1 performance.
 
@@ -238,7 +247,6 @@ Generated visualization files are excluded from version control.
 ## Technology Stack
 
 - Python 3.10+
-- NumPy
 - scikit-learn
 - Matplotlib
 - pytest
@@ -253,53 +261,13 @@ The project currently focuses on Python, simulation, classical machine learning 
 
 ```text
 f1-race-strategy-ml/
-│
-├── src/
-│   └── f1_strategy/
-│       ├── application/
-│       │   ├── cli.py
-│       │   ├── config.py
-│       │   ├── race_strategy_application.py
-│       │   └── visualization.py
-│       │
-│       ├── ml/
-│       │   ├── baseline.py
-│       │   ├── comparison.py
-│       │   ├── cross_validation.py
-│       │   ├── dataset.py
-│       │   ├── features.py
-│       │   ├── gradient_boosting.py
-│       │   ├── metrics.py
-│       │   ├── random_forest.py
-│       │   ├── race_condition_features.py
-│       │   ├── race_condition_strategy_selector.py
-│       │   ├── strategy_selector.py
-│       │   └── tuning.py
-│       │
-│       └── simulation/
-│           ├── constraints.py
-│           ├── dataset.py
-│           ├── fuel.py
-│           ├── generator.py
-│           ├── optimizer.py
-│           ├── pit_stop.py
-│           ├── race.py
-│           ├── race_condition.py
-│           ├── race_condition_schedule.py
-│           ├── stint.py
-│           ├── strategy.py
-│           ├── strategy_result.py
-│           ├── tire.py
-│           └── track.py
-│
+├── src/f1_strategy/
+│   ├── application/   command-line interface, configuration, workflow, chart
+│   ├── ml/            features, models, evaluation, tuning, strategy selection
+│   └── simulation/    tires, fuel, pit stops, race conditions, strategy search
 ├── tests/
-│
-├── docs/
-│   ├── V10_machine_learning_model_comparison_and_tuning.md
-│   └── V11_ml_assisted_strategy_selection.md
-│
+├── docs/              one document per version, V1 to V12
 ├── pyproject.toml
-├── .gitignore
 └── README.md
 ```
 
@@ -327,6 +295,12 @@ Install the project:
 pip install -e .
 ```
 
+To run the tests as well, install the development dependencies:
+
+```bash
+pip install -e ".[dev]"
+```
+
 ---
 
 ## Running the Project
@@ -346,10 +320,10 @@ f1-strategy --laps 30 --base-lap-time 92 --pit-stop-time 25
 Run the automated tests:
 
 ```bash
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest
+pytest
 ```
 
-The final V12 test suite currently contains **361 passing tests**.
+The final V12 test suite currently contains **363 passing tests**.
 
 ---
 
@@ -384,6 +358,10 @@ The project uses automated tests throughout development to verify individual com
 ## Limitations
 
 This project is not intended to reproduce real Formula 1 race strategy.
+
+The integrated application generates two-stint strategies only. It does not apply the Formula 1 rule that a dry race needs at least two tire compounds, so it can select SOFT -> SOFT. `StrategyConstraints` can require specific compounds, but the application does not use it yet.
+
+The fuel model is available in the simulator but is not used by the integrated application or the ML experiments.
 
 The simulation does not model many real-world factors, including:
 

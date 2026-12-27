@@ -6,6 +6,7 @@ from f1_strategy.simulation.race_condition_schedule import (
 )
 from f1_strategy.simulation.run_strategy_search import (
     find_fastest_generated_strategy,
+    main,
 )
 
 
@@ -113,3 +114,11 @@ def test_generated_strategy_search_with_safety_car_is_slower():
     assert affected_strategy is not None
     assert affected_strategy.total_laps() == number_of_laps
     assert affected_time > normal_time
+
+
+def test_strategy_search_reports_fuel_left_after_race(capsys):
+
+    main()
+
+    # 100 kg at the start, 2 kg per lap, 6 laps
+    assert "Remaining fuel: 88.00 kg" in capsys.readouterr().out

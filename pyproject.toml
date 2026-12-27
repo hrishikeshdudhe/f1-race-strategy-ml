@@ -12,6 +12,11 @@ dependencies = [
     "matplotlib>=3.10",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
 [project.scripts]
 f1-strategy = "f1_strategy.application.cli:main"
 

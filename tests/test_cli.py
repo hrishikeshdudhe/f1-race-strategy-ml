@@ -1,5 +1,7 @@
 import sys
 
+import pytest
+
 from f1_strategy.application.cli import main
 
 
@@ -50,5 +52,24 @@ def test_cli_runs_with_default_configuration(
     assert "Laps: 50" in output
     assert "Base lap time: 90.0 s" in output
     assert "Pit stop time: 20.0 s" in output
-    assert "Strategy: SOFT -> SOFT" in output
+    assert "Strategy: SOFT -> SOFT (25 + 25 laps)" in output
     assert "Gap to fastest candidate: 0.000 s" in output
+
+
+def test_cli_reports_invalid_configuration(
+    monkeypatch,
+    capsys,
+) -> None:
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["f1-strategy", "--laps", "0"],
+    )
+
+    with pytest.raises(SystemExit):
+        main()
+
+    assert (
+        "number_of_laps must be greater than one"
+        in capsys.readouterr().err
+    )
